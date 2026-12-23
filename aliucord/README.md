@@ -1,5 +1,7 @@
 # HideGifs
 
+Astra created this plugin and the entire [hide-jiff repository](../README.md).
+
 Copy `HideGifs.zip` intact to `Internal storage/Aliucord/plugins/` on Android. Restart Aliucord. Disable HideGifs in the plugin list to undo the filter.
 
 The plugin hides entire chat messages containing GIF uploads, GIFV embeds, GIF images or direct GIF links. It recognizes Klipy, Tenor and GIPHY post links without a preview. It leaves notification and unread state alone.
