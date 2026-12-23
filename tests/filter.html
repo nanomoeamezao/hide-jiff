@@ -1,0 +1,123 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="img-src 'none'; media-src 'none'; connect-src 'none'">
+<title>GIF message filter tests</title>
+<link rel="stylesheet" href="../hide-gifs.css">
+<ol id="chat"></ol>
+<pre id="result"></pre>
+<script>
+const chat = document.querySelector("#chat");
+const failures = [];
+let checks = 0;
+
+function row(content, media = "", before = "") {
+    const id = chat.childElementCount + 1;
+    const item = document.createElement("li");
+    item.id = "chat-messages-1-" + id;
+    item.innerHTML = before + '<div id="message-content-' + id + '">' + content + '</div>' +
+        '<div id="message-accessories-' + id + '">' + media + '</div>';
+    chat.append(item);
+    return item;
+}
+
+function check(name, item, hidden) {
+    checks++;
+    if ((getComputedStyle(item).display === "none") !== hidden) failures.push(name);
+}
+
+const link = url => '<a href="' + url + '">link</a>';
+const image = html => '<div class="imageWrapper imageWrapper_123">' + html + '</div>';
+const gif = 'https://cdn.discordapp.com/attachments/1/2/cat.GIF?ex=3';
+
+for (const url of [
+    gif, "https://example.org/cat.gif", "http://example.org/cat.gif#start", "https://i.imgur.com/cat.gifv",
+    "https://klipy.com/gifs/cat-123", "https://tenor.com/view/cat-gif-123",
+    "https://tenor.com/ru/view/cat-gif-123", "https://giphy.com/gifs/cat-123",
+    "https://tenor.com/view/cat-gif-123?ref=share", "https://www.tenor.com/ru/view/cat-gif-123?ref=share",
+    "https://www.giphy.com/gifs/cat-123", "https://giphy.com/embed/abc123",
+    "https://media.tenor.com/abc/cat.mp4", "https://media2.giphy.com/media/abc/giphy.mp4"
+]) check(url, row("caption " + link(url)), true);
+
+check("captioned upload", row("hello", image('<img src="' + gif + '">')), true);
+check("attachment thumbnail", row("", '<img src="' + gif + '">'), true);
+check("mixed uploads", row("hello", image('<img src="cat.png">') + image(link(gif))), true);
+check("download only", row("", link(gif)), true);
+check("picker preview", row("", image(link("https://klipy.com/gifs/cat-123"))), true);
+check("proxied GIF", row("", image('<a data-role="img" data-safe-src="cat.gif?width=240"></a>')), true);
+check("GIF video", row("", image('<video playsinline loop aria-label="GIF"></video>')), true);
+check("favorite GIF", row("", image('<button class="gifFavoriteButton_abc"></button>')), true);
+
+const tweetGif = "https://gif.fxtwitter.com/tweet_video/HCc_2_paoAAZDEo.webp";
+const original = "https://video.twimg.com/tweet_video/G_3egKWWUAACB0w.mp4";
+const converter = "https://gifconvert.vxtwitter.com/convert.avif?url=";
+const proxy = "https://images-ext-1.discordapp.net/external/abc/";
+for (const url of [
+    tweetGif, original, "https://gifconvert.vxtwitter.com/tweet_video/G_3egKWWUAACB0w.avif",
+    converter + original, converter + encodeURIComponent(original),
+    "https://gifconvert.vxtwitter.com/convert?url=" + original
+]) {
+    const tweet = row(link(url));
+    check("before preview " + url, tweet, true);
+    tweet.lastElementChild.innerHTML = image('<video playsinline loop aria-label="GIF"></video>');
+    check("playing " + url, tweet, true);
+    tweet.lastElementChild.replaceChildren();
+    check("preview unloaded " + url, tweet, true);
+    check("preview only " + url, row("", image(link(url))), true);
+
+    const media = new URL(url);
+    const proxied = proxy + (media.search ? encodeURIComponent(media.search) + "/" : "") +
+        "https/" + media.host + media.pathname + "?width=240";
+    for (const src of [url, proxied]) {
+        check("thumbnail " + src, row("", image('<img src="' + src + '">')), true);
+        check("safe source " + src, row("", image('<a data-safe-src="' + src + '"></a>')), true);
+    }
+}
+check("Twitter GIF video", row(link("https://fixvx.com/user/status/123"), '<video src="' + original + '"></video>'), true);
+
+for (const url of [
+    "https://vxtwitter.com/user/status/123", "https://fixvx.com/user/status/123",
+    "https://fixupx.com/user/status/123", "https://twittpr.com/user/status/123",
+    "https://video.twimg.com/ext_tw_video/123/pu/vid/clip.mp4",
+    "https://video.twimg.com/amplify_video/123/vid/clip.mp4",
+    "https://pbs.twimg.com/tweet_video_thumb/example.jpg", "https://pbs.twimg.com/media/photo.webp",
+    "https://example.org/tweet_video/clip.avif", "https://example.org/?ref=" + original,
+    "https://example.org/?ref=" + converter + original, "https://gifconvert.vxtwitter.com/other.avif"
+]) {
+    check("ordinary link " + url, row(link(url)), false);
+    check("ordinary preview " + url, row("", image('<img src="' + url + '">')), false);
+}
+
+for (const url of [
+    "https://example.org/cat.gif.png", "https://example.org/gifs/cat",
+    "https://example.org/cat.webp", "https://example.org/?ref=" + tweetGif,
+    "https://klipy.com/stickers/cat", "https://tenor.com/search/cat-gifs",
+    "https://tenor.com/search/cats?next=/view/foo", "https://www.tenor.com/search/cats#/view/foo",
+    "https://giphy.com/clips/cat", "https://notgiphy.com/gifs/cat",
+    "https://example.org/search?q=cat.gif", "https://example.org/?ref=https://klipy.com/gifs/cat"
+]) check(url, row(link(url)), false);
+
+check("avatar", row("hello", "", '<img src="avatar.gif">'), false);
+check("quoted GIF", row("reply", "", '<div id="message-reply-context-77">' + link(gif) + '</div>'), false);
+check("emoji", row('<img class="emoji" src="emoji.gif">'), false);
+check("reaction", row("hello", '<div id="message-reactions-78"><img src="emoji.gif"></div>'), false);
+check("sticker", row("", '<img src="https://media.discordapp.net/stickers/1.gif">'), false);
+check("normal image", row("", image('<img alt="GIF" src="pic.png">')), false);
+check("normal WebP", row("", image('<img src="https://example.org/cat.webp">')), false);
+check("normal video", row("", '<video controls src="cat.mp4"></video>'), false);
+check("looped attachment", row("", '<video loop controls src="cat.mp4"></video>'), false);
+check("wrapped video with controls", row("", image('<video loop controls playsinline aria-label="Clip" src="cat.mp4"></video>')), false);
+check("code sample", row("<code>cat.gif</code>"), false);
+const other = row(link(gif));
+other.id = "search-result";
+check("outside chat", other, false);
+
+const edited = row("hi");
+check("before embed", edited, false);
+edited.lastElementChild.innerHTML = image(link(gif));
+check("late embed", edited, true);
+edited.lastElementChild.replaceChildren();
+check("embed removed", edited, false);
+
+document.querySelector("#result").textContent =
+    (checks - failures.length) + "/" + checks + " passed. Failures " + failures.length + " " + failures.join(", ");
+</script>

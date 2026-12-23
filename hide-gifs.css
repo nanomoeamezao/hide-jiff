@@ -1,0 +1,38 @@
+[id^="chat-messages-"]:has(
+    :is([id^="message-content-"], [id^="message-accessories-"]) a:is(
+        :is([href$=".gif" i], [href$=".gifv" i]):not([href*="?"], [href*="#"]),
+        [href*=".gif?" i], [href*=".gif#" i], [href*=".gifv?" i], [href*=".gifv#" i],
+        [href^="https://tenor.com/view/" i], [href^="https://www.tenor.com/view/" i],
+        [href^="https://tenor.com/ru/view/" i], [href^="https://www.tenor.com/ru/view/" i],
+        :is([href^="https://tenor.com/" i], [href^="https://www.tenor.com/" i])[href*="/view/" i]:not([href*="?"], [href*="#"]),
+        [href^="https://klipy.com/gifs/" i], [href^="https://www.klipy.com/gifs/" i],
+        [href^="https://giphy.com/gifs/" i], [href^="https://www.giphy.com/gifs/" i],
+        [href^="https://giphy.com/embed/" i], [href^="https://www.giphy.com/embed/" i],
+        [href^="https://gif.fxtwitter.com/tweet_video/" i],
+        [href^="https://gifconvert.vxtwitter.com/tweet_video/" i],
+        [href^="https://gifconvert.vxtwitter.com/convert" i][href*="?url=" i],
+        [href^="https://video.twimg.com/tweet_video/" i],
+        [href^="https://media.tenor.com/" i][href*=".mp4" i],
+        [href^="https://media" i][href*=".giphy.com/media/" i][href*=".mp4" i]
+    ),
+    [id^="message-accessories-"] :is(.imageWrapper img, img[src*="/attachments/"]):is(
+        [src$=".gif" i], [src*=".gif?" i], [src*=".gif#" i]
+    ),
+    [id^="message-accessories-"] :is(
+        [src^="https://gif.fxtwitter.com/tweet_video/" i], [src*="/https/gif.fxtwitter.com/tweet_video/" i],
+        [data-safe-src^="https://gif.fxtwitter.com/tweet_video/" i], [data-safe-src*="/https/gif.fxtwitter.com/tweet_video/" i],
+        [src^="https://gifconvert.vxtwitter.com/tweet_video/" i], [src*="/https/gifconvert.vxtwitter.com/tweet_video/" i],
+        [data-safe-src^="https://gifconvert.vxtwitter.com/tweet_video/" i], [data-safe-src*="/https/gifconvert.vxtwitter.com/tweet_video/" i],
+        [src^="https://gifconvert.vxtwitter.com/convert" i], [src*="/https/gifconvert.vxtwitter.com/convert" i],
+        [data-safe-src^="https://gifconvert.vxtwitter.com/convert" i], [data-safe-src*="/https/gifconvert.vxtwitter.com/convert" i],
+        [src^="https://video.twimg.com/tweet_video/" i], [src*="/https/video.twimg.com/tweet_video/" i],
+        [data-safe-src^="https://video.twimg.com/tweet_video/" i], [data-safe-src*="/https/video.twimg.com/tweet_video/" i]
+    ),
+    [id^="message-accessories-"] .imageWrapper :is(
+        [data-safe-src$=".gif" i], [data-safe-src*=".gif?" i], [data-safe-src*=".gif#" i],
+        video[loop][playsinline][aria-label]:not([controls]),
+        [class*="gifFavoriteButton_"]
+    )
+) {
+    display: none !important;
+}
